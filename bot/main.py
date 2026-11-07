@@ -8,6 +8,7 @@ from aiogram.enums import ParseMode
 from bot.config import BOT_TOKEN
 from bot.database.engine import init_db
 from bot.handlers import start, prices, alerts
+from bot.middlewares.rate_limit import RateLimitMiddleware
 from bot.services.checker import run_checker
 
 import os
@@ -26,6 +27,7 @@ async def main():
     dp.include_router(start.router)
     dp.include_router(prices.router)
     dp.include_router(alerts.router)
+    dp.message.middleware(RateLimitMiddleware())
     asyncio.create_task(run_checker(bot))
     await dp.start_polling(bot)
 
