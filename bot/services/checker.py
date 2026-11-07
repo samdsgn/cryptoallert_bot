@@ -31,9 +31,9 @@ async def check_once(bot):
         elif a.condition == "change":
             try:
                 from bot.services.charts import fetch_klines
-                times, closes = await fetch_klines(a.asset, a.exchange, interval="1h", limit=a.period_hours + 1)
-                if len(closes) >= 2:
-                    old_price = closes[0]
+                ohlc = await fetch_klines(a.asset, a.exchange, interval="1h", limit=a.period_hours + 1)
+                if len(ohlc) >= 2:
+                    old_price = ohlc[0]["c"]
                     change_pct = (price - old_price) / old_price * 100
                     if a.target >= 0 and change_pct >= a.target:
                         triggered = True

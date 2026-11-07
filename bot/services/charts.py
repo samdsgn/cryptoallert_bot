@@ -1,8 +1,9 @@
-"""Генерация мини-графиков."""
+"""Генерация мини-графиков (свечи)."""
 import aiohttp
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+import matplotlib.dates as mdates
 import os
 from datetime import datetime
 
@@ -15,19 +16,36 @@ async def fetch_klines(asset, exchange="binance", interval="1h", limit=24):
     async with aiohttp.ClientSession() as s:
         async with s.get(url, timeout=aiohttp.ClientTimeout(total=15)) as r:
             data = await r.json()
-    closes = [float(c[4]) for c in data]
-    times = [datetime.fromtimestamp(c[0] / 1000) for c in data]
-    return times, closes
+    ohlc = []
+    for c in data:
+        ohlc.append({
+            "t": datetime.fromtimestamp(c[0] / 1000),
+            "o": float(c[1]), "h": float(c[2]),
+            "l": float(c[3]), "c": float(c[4]),
+        })
+    return ohlc
 
 
 async def generate_chart(asset, exchange="binance") -> str:
-    times, closes = await fetch_klines(asset, exchange)
-    fig, ax = plt.subplots(figsize=(6, 3))
-    ax.plot(times, closes, color="#f7931a", linewidth=2)
-    ax.fill_between(times, closes, alpha=0.15, color="#f7931a")
-    ax.set_title(f"{asset} — 24h ({exchange})", fontsize=12)
-    ax.grid(True, alpha=0.3)
+    ohlc = await fetch_klines(asset, exchange)
+    fig, ax = plt.subplots(figsize=(7, 3.5))
+    width = 0.03
+    for d in ohlc:
+        color = "#26a69a" if d["c"] >= d["o"] else "#ef5350"
+        ax.plot([d["t"], d["t"]], [d["l"], d["h"]], color=color, linewidth=1)
+        ax.add_patch(plt.Rectangle(
+            (mdates.date2num(d["t"]) - width / 2, min(d["o"], d["c"])),
+            width, abs(d["c"] - d["o"]), color=color, ec=color))
+    ax.xaxis_date()
+    ax.xaxis.set_major_formatter(mdates.DateFormatter("%d %H:%M"))
     fig.autofmt_xdate()
+    ax.set_title(f"{asset} — 24h ({exchange})", fontsize=11)
+    ax.grid(True, alpha=0.3)
+    # y-axis not from zero
+    lows = [d["l"] for d in ohlc]
+    highs = [d["h"] for d in ohlc]
+    margin = (max(highs) - min(lows)) * 0.1
+    ax.set_ylim(min(lows) - margin, max(highs) + margin)
     path = os.path.join(CHART_DIR, f"{asset}_{exchange}.png")
     fig.savefig(path, dpi=100, bbox_inches="tight")
     plt.close(fig)
