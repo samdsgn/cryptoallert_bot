@@ -1,0 +1,12 @@
+services:
+  cryptoallert_bot:
+    build: .
+    container_name: cryptoallert_bot
+    restart: unless-stopped
+    env_file:
+      - .env
+    volumes:
+      - ./data:/app/data
+      - ./logs:/app/logs
+    environment:
+      - DATABASE_URL=sqlite+aiosqlite:///./data/cryptoallert.db
