@@ -19,12 +19,12 @@ async def _max_price(asset):
 
 @router.message(Command("price"))
 async def cmd_price(message: Message):
-    await message.answer("💰", reply_markup=await _assets_kb_with_prices())
+    await message.answer("Выберете валюту", reply_markup=await _assets_kb_with_prices())
 
 
 @router.message(F.text == "💰 Цены")
 async def btn_prices(message: Message):
-    await message.answer("💰", reply_markup=await _assets_kb_with_prices())
+    await message.answer("Выберете валюту", reply_markup=await _assets_kb_with_prices())
 
 
 @router.callback_query(F.data.startswith("asset_"))
@@ -48,9 +48,9 @@ async def cb_asset(callback: CallbackQuery):
 
 async def _assets_kb_with_prices():
     import asyncio
-    rows = []
-    for asset in TOP_ASSETS:
+    async def fetch(asset):
         mx, _ = await _max_price(asset)
         label = f"{asset} — ${mx:,.2f}" if mx else asset
-        rows.append([InlineKeyboardButton(text=label, callback_data=f"asset_{asset}")])
-    return InlineKeyboardMarkup(inline_keyboard=rows)
+        return InlineKeyboardButton(text=label, callback_data=f"asset_{asset}")
+    buttons = await asyncio.gather(*[fetch(a) for a in TOP_ASSETS])
+    return InlineKeyboardMarkup(inline_keyboard=[[b] for b in buttons])
