@@ -19,12 +19,12 @@ async def _max_price(asset):
 
 @router.message(Command("price"))
 async def cmd_price(message: Message):
-    await message.answer("Выбери ассет:", reply_markup=await _assets_kb_with_prices())
+    await message.answer("💰", reply_markup=await _assets_kb_with_prices())
 
 
 @router.message(F.text == "💰 Цены")
 async def btn_prices(message: Message):
-    await message.answer("Выбери ассет:", reply_markup=await _assets_kb_with_prices())
+    await message.answer("💰", reply_markup=await _assets_kb_with_prices())
 
 
 @router.callback_query(F.data.startswith("asset_"))
