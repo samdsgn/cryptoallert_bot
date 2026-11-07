@@ -21,11 +21,10 @@ async def cmd_start(message: Message):
 @router.message(Command("help"))
 async def cmd_help(message: Message):
     await message.answer(
-        "📋 Команды:\n"
-        "/price <asset> — текущая цена\n"
-        "/alert <asset> > <price> — алерт при превышении\n"
-        "/alert <asset> < <price> — алерт при падении\n"
-        "/myalerts — мои алерты\n"
-        "/delalert <id> — удалить алерт\n\n"
-        "Ассеты: BTC ETH SOL XRP BNB"
+        "📋 Как пользоваться:\n\n"
+        "💰 Цены — курс валют по биржам\n"
+        "➕ Создать алерт — новый алерт\n"
+        "📊 Мои алерты — список и удаление\n\n"
+        "Ассеты: BTC ETH SOL XRP BNB\n"
+        "Биржи: Binance, Bybit, OKX"
     )
